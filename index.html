@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EN14024 구조계산 시뮬레이터 | 대한플라테크</title>
+<style>
+:root {
+  --navy:#0D2B4E; --blue:#1565C0; --accent:#29ABE2;
+  --green:#2E7D32; --orange:#E65100; --red:#C62828;
+  --bg:#F0F4F8; --card:#fff; --text:#1A1A2E;
+  --muted:#6B7280; --border:#D1D9E0; --light:#E8F4FD;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',sans-serif;background:var(--bg);color:var(--text);font-size:13px;}
+
+/* ─ Header ─ */
+header{background:linear-gradient(135deg,var(--navy),#1E4080);color:#fff;padding:14px 24px;display:flex;align-items:center;gap:14px;box-shadow:0 3px 10px rgba(0,0,0,.2);}
+.logo{font-size:18px;font-weight:800;}.logo span{color:#90CAF9;}
+.badge{margin-left:auto;background:rgba(255,255,255,.15);border-radius:20px;padding:3px 12px;font-size:11px;}
+
+/* ─ Layout ─ */
+.wrap{max-width:1400px;margin:0 auto;padding:16px;display:grid;grid-template-columns:360px 1fr;gap:14px;}
+@media(max-width:900px){.wrap{grid-template-columns:1fr;}}
+
+/* ─ Panel ─ */
+.panel{background:var(--card);border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.07);overflow:hidden;}
+.ph{background:var(--navy);color:#fff;padding:10px 16px;font-weight:700;font-size:13px;display:flex;align-items:center;gap:8px;}
+.ph.blue{background:var(--blue);}
+.ph.green{background:var(--green);}
+.pb{padding:14px 16px;}
+
+/* ─ Form ─ */
+.sec{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);
+  margin:14px 0 7px;padding-bottom:4px;border-bottom:2px solid var(--light);}
+.sec:first-child{margin-top:0;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+.fg{margin-bottom:8px;}
+.fg label{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:3px;}
+.fg label .u{font-size:10px;font-weight:400;color:#9CA3AF;}
+.fg input,.fg select{width:100%;padding:6px 8px;border:1.5px solid var(--border);border-radius:6px;font-size:12px;background:#FAFBFD;outline:none;transition:.15s;}
+.fg input:focus,.fg select:focus{border-color:var(--accent);background:#fff;box-shadow:0 0 0 2px rgba(41,171,226,.12);}
+.btn-calc{width:100%;padding:11px;background:linear-gradient(135deg,var(--blue),var(--navy));color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;margin-top:12px;transition:.2s;letter-spacing:.3px;}
+.btn-calc:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(21,101,192,.35);}
+
+/* ─ Formula box ─ */
+.fbox{background:#F0F4F8;border:1px solid var(--border);border-radius:7px;padding:11px 13px;font-family:Consolas,monospace;font-size:11.5px;line-height:2;color:var(--navy);margin-bottom:12px;}
+.fbox .eq{color:var(--blue);font-weight:700;}
+.fbox .note{color:var(--muted);font-family:'Segoe UI',sans-serif;font-size:10.5px;}
+
+/* ─ Results ─ */
+.hero{background:linear-gradient(135deg,var(--navy),#1E5FAD);border-radius:9px;padding:16px;text-align:center;color:#fff;margin-bottom:12px;}
+.hero .big{font-size:46px;font-weight:800;color:#90CAF9;line-height:1;}
+.hero .lbl{font-size:11px;opacity:.75;margin-top:3px;}
+.hero .sub{font-size:13px;opacity:.85;margin-top:6px;}
+
+.kgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;}
+.kcard{border-radius:8px;padding:10px;text-align:center;border:1.5px solid;}
+.kcard.b{background:var(--light);border-color:#90CAF9;}
+.kcard.g{background:#E8F5E9;border-color:#A5D6A7;}
+.kcard.o{background:#FFF3E0;border-color:#FFCC80;}
+.kcard.r{background:#FCE4EC;border-color:#F48FB1;}
+.kcard.p{background:#F3E5F5;border-color:#CE93D8;}
+.kcard.t{background:#E0F2F1;border-color:#80CBC4;}
+.kcard .v{font-size:22px;font-weight:800;}
+.kcard.b .v{color:var(--navy);}
+.kcard.g .v{color:var(--green);}
+.kcard.o .v{color:var(--orange);}
+.kcard.r .v{color:var(--red);}
+.kcard.p .v{color:#6A1B9A;}
+.kcard.t .v{color:#00695C;}
+.kcard .l{font-size:10px;color:var(--muted);margin-top:2px;}
+
+/* ─ Detail table ─ */
+.dtbl{width:100%;border-collapse:collapse;font-size:12px;}
+.dtbl tr{border-bottom:1px solid var(--border);}
+.dtbl td{padding:6px 4px;}
+.dtbl td:first-child{color:var(--muted);width:60%;}
+.dtbl td:last-child{font-weight:700;color:var(--navy);text-align:right;font-family:Consolas,monospace;}
+
+/* ─ Step-by-step ─ */
+.step{background:#FAFBFD;border-left:3px solid var(--accent);border-radius:0 7px 7px 0;padding:10px 13px;margin-bottom:8px;}
+.step .st{font-weight:700;color:var(--blue);font-size:12px;margin-bottom:5px;}
+.step .eq{font-family:Consolas,monospace;color:var(--navy);line-height:1.9;font-size:12px;}
+.step .res{font-weight:700;color:var(--green);margin-top:4px;font-size:12px;}
+
+/* ─ Verdict ─ */
+.verdict{border-radius:9px;padding:13px 16px;margin-bottom:12px;font-size:13px;line-height:1.7;}
+.verdict.ok{background:#E8F5E9;border:2px solid #A5D6A7;color:#1B5E20;}
+.verdict.warn{background:#FFF3E0;border:2px solid #FFCC80;color:#E65100;}
+.verdict.bad{background:#FCE4EC;border:2px solid #F48FB1;color:#880E4F;}
+.verdict .vt{font-size:15px;font-weight:800;margin-bottom:4px;}
+
+/* ─ Tabs ─ */
+.tabs{display:flex;gap:5px;margin-bottom:12px;flex-wrap:wrap;}
+.tab{padding:5px 13px;border-radius:20px;font-size:11.5px;font-weight:600;cursor:pointer;
+  border:1.5px solid var(--border);background:#fff;color:var(--muted);transition:.15s;}
+.tab.on{background:var(--navy);color:#fff;border-color:var(--navy);}
+
+/* ─ Chart ─ */
+.cbox{border:1.5px solid var(--border);border-radius:8px;background:#fff;overflow:hidden;}
+
+/* ─ Sensitivity ─ */
+.srow{margin-bottom:9px;}
+.shd{display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px;}
+.sbar{height:7px;border-radius:4px;background:var(--light);}
+.sfill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--accent),var(--navy));}
+
+/* ─ Info bar ─ */
+.ibar{background:#E3F2FD;border:1px solid #90CAF9;border-radius:7px;padding:9px 12px;font-size:11.5px;color:var(--navy);margin-bottom:12px;line-height:1.6;}
+.warn-box{background:#FFF8E1;border:1.5px solid #FFD54F;border-radius:7px;padding:9px 12px;font-size:11px;color:#5D4037;margin-top:10px;line-height:1.6;}
+
+/* ─ Annex C diagram ─ */
+.diagram-wrap{display:flex;justify-content:center;margin:10px 0;}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">대한<span>플라테크</span></div>
+    <div style="font-size:10px;opacity:.7;margin-top:1px">Daehan Platec — PA Thermal Break Specialist</div>
+  </div>
+  <div style="text-align:right;margin-left:auto">
+    <div class="badge">EN 14024:2004 Annex C</div>
+    <div style="font-size:10px;opacity:.7;margin-top:3px">유효 관성모멘트 I<sub>ef</sub> 구조계산 시뮬레이터</div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- ═══ LEFT COLUMN: INPUTS ═══ -->
+  <div>
+
+    <!-- Annex C 다이어그램 -->
+    <div class="panel" style="margin-bottom:12px">
+      <div class="ph">📐 EN14024:2004 Annex C — 단면 구성</div>
+      <div class="pb" style="padding:12px">
+        <svg width="100%" viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+          <!-- Metal section 1 (top) -->
+          <rect x="60" y="10" width="200" height="45" rx="3" fill="#B3C8E8" stroke="#1565C0" stroke-width="1.5"/>
+          <text x="160" y="36" text-anchor="middle" font-size="11" fill="#0D2B4E" font-weight="bold">A₁ ; I₁  (외측 알루미늄)</text>
+          <!-- dotted centerline 1 -->
+          <line x1="40" y1="32" x2="60" y2="32" stroke="#1565C0" stroke-width="1" stroke-dasharray="4,2"/>
+          <line x1="260" y1="32" x2="280" y2="32" stroke="#1565C0" stroke-width="1" stroke-dasharray="4,2"/>
+
+          <!-- PA thermal barrier -->
+          <rect x="90" y="55" width="140" height="50" rx="3" fill="#FFD580" stroke="#E65100" stroke-width="1.5"/>
+          <text x="160" y="82" text-anchor="middle" font-size="11" fill="#5D3A00" font-weight="bold">c  (탄성계수)</text>
+          <text x="160" y="95" text-anchor="middle" font-size="10" fill="#5D3A00">PA 단열바</text>
+
+          <!-- Metal section 2 (bottom) -->
+          <rect x="60" y="105" width="200" height="45" rx="3" fill="#B3C8E8" stroke="#1565C0" stroke-width="1.5"/>
+          <text x="160" y="131" text-anchor="middle" font-size="11" fill="#0D2B4E" font-weight="bold">A₂ ; I₂  (내측 알루미늄)</text>
+          <!-- dotted centerline 2 -->
+          <line x1="40" y1="127" x2="60" y2="127" stroke="#1565C0" stroke-width="1" stroke-dasharray="4,2"/>
+          <line x1="260" y1="127" x2="280" y2="127" stroke="#1565C0" stroke-width="1" stroke-dasharray="4,2"/>
+
+          <!-- composite center -->
+          <line x1="40" y1="80" x2="60" y2="80" stroke="#333" stroke-width="1.5" stroke-dasharray="3,2"/>
+          <line x1="260" y1="80" x2="280" y2="80" stroke="#333" stroke-width="1.5" stroke-dasharray="3,2"/>
+
+          <!-- a1, a2 dimension lines -->
+          <line x1="30" y1="32" x2="30" y2="80" stroke="#555" stroke-width="1" marker-end="url(#arr)" marker-start="url(#arr2)"/>
+          <text x="8" y="60" font-size="10" fill="#333" font-weight="bold">a₁</text>
+          <line x1="30" y1="80" x2="30" y2="127" stroke="#555" stroke-width="1" marker-end="url(#arr)" marker-start="url(#arr2)"/>
+          <text x="8" y="108" font-size="10" fill="#333" font-weight="bold">a₂</text>
+
+          <!-- a total -->
+          <line x1="285" y1="32" x2="285" y2="127" stroke="#333" stroke-width="1" marker-end="url(#arr)" marker-start="url(#arr2)"/>
+          <text x="290" y="84" font-size="10" fill="#333" font-weight="bold">a</text>
+
+          <!-- labels -->
+          <text x="155" y="170" text-anchor="middle" font-size="10" fill="#666">합성 중립축 (3)</text>
+
+          <defs>
+            <marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+              <path d="M1 1L7 4L1 7" fill="none" stroke="#555" stroke-width="1.5"/>
+            </marker>
+            <marker id="arr2" viewBox="0 0 8 8" refX="1" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+              <path d="M1 1L7 4L1 7" fill="none" stroke="#555" stroke-width="1.5"/>
+            </marker>
+          </defs>
+        </svg>
+        <div class="fbox" style="margin:0;font-size:11px">
+          <div><span class="eq">I_ef</span> = I_s × (1−v) / (1−v×C) <span class="note">…C.1</span></div>
+          <div><span class="eq">I_s</span>  = I₁+I₂ + A₁a₁² + A₂a₂²  <span class="note">…C.2  (rigid)</span></div>
+          <div><span class="eq">v</span>   = (A₁a₁²+A₂a₂²) / I_s    <span class="note">…C.3</span></div>
+          <div><span class="eq">C</span>   = λ²/(π²+λ²)             <span class="note">…C.4  (0≤C≤1)</span></div>
+          <div><span class="eq">λ(l)</span> = √(c·a²·l²/E/I_s) / v(1−v) <span class="note">…C.5</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Input form -->
+    <div class="panel">
+      <div class="ph">⚙️ 단면 파라미터 입력</div>
+      <div class="pb">
+
+        <!-- Al section 1 -->
+        <div class="sec">① 외측 알루미늄 단면</div>
+        <div class="g2">
+          <div class="fg"><label>I₁ — 관성모멘트 <span class="u">[mm⁴]</span></label>
+            <input type="number" id="I1" value="28500" min="100" step="100"></div>
+          <div class="fg"><label>A₁ — 단면적 <span class="u">[mm²]</span></label>
+            <input type="number" id="A1" value="280" min="1" step="5"></div>
+        </div>
+        <div class="fg"><label>a₁ — 합성 중립축까지 거리 <span class="u">[mm]</span></label>
+          <input type="number" id="a1" value="22.0" min="0.1" step="0.5"></div>
+
+        <!-- Al section 2 -->
+        <div class="sec">② 내측 알루미늄 단면</div>
+        <div class="g2">
+          <div class="fg"><label>I₂ — 관성모멘트 <span class="u">[mm⁴]</span></label>
+            <input type="number" id="I2" value="22000" min="100" step="100"></div>
+          <div class="fg"><label>A₂ — 단면적 <span class="u">[mm²]</span></label>
+            <input type="number" id="A2" value="240" min="1" step="5"></div>
+        </div>
+        <div class="fg"><label>a₂ — 합성 중립축까지 거리 <span class="u">[mm]</span></label>
+          <input type="number" id="a2" value="20.0" min="0.1" step="0.5"></div>
+
+        <!-- PA thermal barrier -->
+        <div class="sec">③ PA 단열바 — 탄성계수 c (시험값)</div>
+        <div class="ibar">
+          <b>c</b>는 EN14024 §5.4 전단시험으로 측정하는 값입니다: <b>c = ΔF / (Δδ × l)</b> [N/mm²]<br>
+          대한플라테크 시험성적서의 c 값을 직접 입력하세요.
+        </div>
+        <div class="fg"><label>PA 등급 / 프리셋</label>
+          <select id="c_preset" onchange="setPreset()">
+            <option value="">직접 입력</option>
+            <optgroup label="PA66 GF25 (표준)">
+              <option value="24">PA66 GF25 — 표준 (c ≈ 24 N/mm²)</option>
+              <option value="20">PA66 GF25 — 광폭 32mm (c ≈ 20 N/mm²)</option>
+              <option value="28">PA66 GF25 — 고압착 (c ≈ 28 N/mm²)</option>
+            </optgroup>
+            <optgroup label="PA66 GF35 (고강성)">
+              <option value="35">PA66 GF35 — 표준 (c ≈ 35 N/mm²)</option>
+              <option value="30">PA66 GF35 — 광폭 (c ≈ 30 N/mm²)</option>
+            </optgroup>
+            <optgroup label="기타">
+              <option value="48">PPS GF40 (c ≈ 48 N/mm²)</option>
+              <option value="15">PA66 비보강 (c ≈ 15 N/mm²)</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="g2">
+          <div class="fg"><label>c (RT, 23°C) <span class="u">[N/mm²]</span></label>
+            <input type="number" id="c_RT" value="24" min="1" step="0.5"></div>
+          <div class="fg"><label>c (HT, 70/80°C) <span class="u">[N/mm²]</span></label>
+            <input type="number" id="c_HT" value="14" min="0.5" step="0.5"></div>
+        </div>
+        <div class="fg"><label>설계 온도 조건</label>
+          <select id="temp_cond">
+            <option value="rt">RT — 상온 23°C (c_RT 사용)</option>
+            <option value="ht">HT — 고온 80°C (c_HT 사용)</option>
+            <option value="lt">LT — 저온 -20°C (c_LT = 0.5(c_LT+c_RT) 사용)</option>
+            <option value="worst">최악 조건 (c_HT 사용)</option>
+          </select>
+        </div>
+
+        <!-- Geometry -->
+        <div class="sec">④ 스팬 & 하중 조건</div>
+        <div class="g2">
+          <div class="fg"><label>l — 스팬 <span class="u">[mm]</span></label>
+            <input type="number" id="span_l" value="3000" min="200" step="100"></div>
+          <div class="fg"><label>E — 알루미늄 탄성계수 <span class="u">[N/mm²]</span></label>
+            <input type="number" id="E_al" value="70000" min="60000" step="1000"></div>
+        </div>
+        <div class="g2">
+          <div class="fg"><label>q — 등분포하중 <span class="u">[N/mm]</span></label>
+            <input type="number" id="q_load" value="2.0" min="0.01" step="0.1"></div>
+          <div class="fg"><label>허용 처짐 기준</label>
+            <select id="defl_limit">
+              <option value="300">L/300 (커튼월 표준)</option>
+              <option value="200">L/200 (완화)</option>
+              <option value="400" selected>L/400 (엄격)</option>
+              <option value="500">L/500 (고정밀)</option>
+            </select>
+          </div>
+        </div>
+        <div class="fg"><label>NOTE 2: 하중 형태</label>
+          <select id="load_type">
+            <option value="sin">사인 하중 (이론적 기준)</option>
+            <option value="udl" selected>등분포 하중 (UDL — 실무 표준)</option>
+            <option value="tri">삼각형 하중</option>
+          </select>
+        </div>
+
+        <button class="btn-calc" onclick="runCalc()">🔬 I_ef 계산 실행 (EN14024 Annex C)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ RIGHT COLUMN: RESULTS ═══ -->
+  <div>
+
+    <!-- Verdict -->
+    <div id="verdict-box" style="display:none" class="verdict ok">
+      <div class="vt" id="verdict-title">—</div>
+      <div id="verdict-body">—</div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="panel">
+      <div class="ph blue">📊 계산 결과</div>
+      <div class="pb">
+        <div class="tabs">
+          <div class="tab on" onclick="showTab('summary',this)">결과 요약</div>
+          <div class="tab" onclick="showTab('steps',this)">계산 단계</div>
+          <div class="tab" onclick="showTab('optim',this)">최적화 분석</div>
+          <div class="tab" onclick="showTab('chart',this)">스팬 그래프</div>
+          <div class="tab" onclick="showTab('sens',this)">민감도</div>
+        </div>
+
+        <!-- SUMMARY TAB -->
+        <div id="tab-summary">
+          <div class="hero">
+            <div style="font-size:11px;opacity:.75;margin-bottom:3px">유효 관성모멘트 (EN14024 Annex C.1)</div>
+            <div class="big" id="r-Ief">—</div>
+            <div class="lbl">I_ef  [mm⁴]</div>
+            <div class="sub" id="r-Ief-cm">계산 후 표시</div>
+          </div>
+
+          <div class="kgrid">
+            <div class="kcard b"><div class="v" id="r-C">—</div><div class="l">C 유효값 (C.4)<br>탄성연결 효과</div></div>
+            <div class="kcard g"><div class="v" id="r-lambda">—</div><div class="l">λ 매개변수 (C.5)<br>스팬 의존</div></div>
+            <div class="kcard o"><div class="v" id="r-v">—</div><div class="l">v 계수 (C.3)<br>합성 기여 비율</div></div>
+            <div class="kcard r"><div class="v" id="r-delta">—</div><div class="l">최대 처짐 δ [mm]<br>등분포 단순지지</div></div>
+            <div class="kcard p"><div class="v" id="r-Ld">—</div><div class="l">스팬/처짐 비율<br>L/δ</div></div>
+            <div class="kcard t"><div class="v" id="r-ratio">—</div><div class="l">I_ef / I_s [%]<br>강성 발현율</div></div>
+          </div>
+
+          <table class="dtbl">
+            <tr><td>I_s (rigid 관성모멘트, C.2)</td><td id="r-Is">—</td></tr>
+            <tr><td>I₁+I₂ (알루미늄 단독)</td><td id="r-I12">—</td></tr>
+            <tr><td>A₁a₁²+A₂a₂² (합성 기여분)</td><td id="r-Aa2">—</td></tr>
+            <tr><td>사용 c값 (온도 조건)</td><td id="r-c-used">—</td></tr>
+            <tr><td>a = a₁+a₂ (중립축 간 거리)</td><td id="r-a">—</td></tr>
+            <tr><td>허용 처짐 (L/기준)</td><td id="r-defl-allow">—</td></tr>
+            <tr><td>처짐 여유 (허용-실제)</td><td id="r-defl-margin">—</td></tr>
+          </table>
+
+          <div class="warn-box">
+            ⚠️ <b>주의:</b> c값은 EN14024 §5.4 시험으로 측정한 특성값(c<sub>c,RT</sub>)을 사용하십시오. λ는 스팬에 의존하므로 스팬이 달라지면 I_ef가 달라집니다 (Annex C NOTE 1). 하중 형태에 따라 ν 계수가 달라집니다 (NOTE 2).
+          </div>
+        </div>
+
+        <!-- STEPS TAB -->
+        <div id="tab-steps" style="display:none">
+          <div id="steps-content"><div style="color:var(--muted);text-align:center;padding:30px">계산 후 표시됩니다</div></div>
+        </div>
+
+        <!-- OPTIMIZATION TAB -->
+        <div id="tab-optim" style="display:none">
+          <div class="ibar" style="margin-bottom:10px">
+            <b>최적화 분석</b> — 현재 하중·처짐 조건을 만족하는 최소 단면을 찾습니다.<br>
+            슬라이더를 조정하여 알루미늄 두께 절감 또는 오버스펙 여부를 확인하세요.
+          </div>
+          <div id="optim-content"><div style="color:var(--muted);text-align:center;padding:30px">계산 후 표시됩니다</div></div>
+        </div>
+
+        <!-- CHART TAB -->
+        <div id="tab-chart" style="display:none">
+          <div style="font-size:11px;color:var(--muted);margin-bottom:8px">
+            스팬 변화에 따른 I_ef, 처짐 변화 — λ는 스팬의 함수이므로 I_ef도 스팬에 따라 달라집니다
+          </div>
+          <div class="cbox" style="height:220px"><canvas id="c1" height="220"></canvas></div>
+          <div style="height:8px"></div>
+          <div class="cbox" style="height:180px"><canvas id="c2" height="180"></canvas></div>
+        </div>
+
+        <!-- SENSITIVITY TAB -->
+        <div id="tab-sens" style="display:none">
+          <div style="font-size:11px;color:var(--muted);margin-bottom:10px">각 파라미터 ±10% 변화 시 I_ef 변화율 — 영향이 큰 순서</div>
+          <div id="sens-content"><div style="color:var(--muted);text-align:center;padding:30px">계산 후 표시됩니다</div></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════
+// EN14024 Annex C Core Engine
+// ══════════════════════════════════════════════════════════
+function calcIef(I1, A1, a1, I2, A2, a2, c, E, l) {
+  // C.2: I_s (rigid moment of inertia)
+  const Is = I1 + I2 + A1*a1*a1 + A2*a2*a2;
+  // C.3: v (compound part)
+  const v = (A1*a1*a1 + A2*a2*a2) / Is;
+  // a = a1+a2
+  const a = a1 + a2;
+  // C.5: λ(l)
+  const lam = Math.sqrt((c * a*a * l*l) / (E * Is)) / (v * (1 - v));
+  // C.4: C (measure of elastic connection)
+  const C = (lam*lam) / (Math.PI*Math.PI + lam*lam);
+  // C.1: I_ef
+  const Ief = Is * (1 - v) / (1 - v*C);
+  return { Is, v, a, lam, C, Ief };
+}
+
+function getC() {
+  const tc = document.getElementById('temp_cond').value;
+  const cRT = +document.getElementById('c_RT').value;
+  const cHT = +document.getElementById('c_HT').value;
+  const cLT = 0.5*(cHT + cRT); // approximation
+  if(tc==='rt') return {val:cRT, label:'c_RT (23°C)'};
+  if(tc==='ht'||tc==='worst') return {val:cHT, label:'c_HT (80°C)'};
+  if(tc==='lt') return {val:cLT, label:'c_LT (−20°C)'};
+  return {val:cRT, label:'c_RT'};
+}
+
+function deflection(q, l, E, Ief) {
+  // UDL simply supported: δ = 5qL⁴/384EI
+  return (5 * q * Math.pow(l, 4)) / (384 * E * Ief);
+}
+
+function runCalc() {
+  const I1=+document.getElementById('I1').value;
+  const A1=+document.getElementById('A1').value;
+  const a1=+document.getElementById('a1').value;
+  const I2=+document.getElementById('I2').value;
+  const A2=+document.getElementById('A2').value;
+  const a2=+document.getElementById('a2').value;
+  const cInfo = getC();
+  const c = cInfo.val;
+  const E=+document.getElementById('E_al').value;
+  const l=+document.getElementById('span_l').value;
+  const q=+document.getElementById('q_load').value;
+  const dlim=+document.getElementById('defl_limit').value;
+
+  const {Is,v,a,lam,C,Ief} = calcIef(I1,A1,a1,I2,A2,a2,c,E,l);
+  const dmax = deflection(q,l,E,Ief);
+  const dAllow = l/dlim;
+  const margin = dAllow - dmax;
+  const I12 = I1+I2;
+  const Aa2 = A1*a1*a1 + A2*a2*a2;
+
+  // Display
+  const fmt = v=>Math.round(v).toLocaleString();
+  document.getElementById('r-Ief').textContent = fmt(Ief);
+  document.getElementById('r-Ief-cm').textContent = (Ief/1e4).toFixed(2)+' cm⁴  /  '+(Ief/1e4).toFixed(2)+' cm⁴';
+  document.getElementById('r-C').textContent = C.toFixed(4);
+  document.getElementById('r-lambda').textContent = lam.toFixed(4);
+  document.getElementById('r-v').textContent = v.toFixed(4);
+  document.getElementById('r-delta').textContent = dmax.toFixed(2)+' mm';
+  document.getElementById('r-Ld').textContent = 'L/'+Math.round(l/dmax);
+  document.getElementById('r-ratio').textContent = (Ief/Is*100).toFixed(1)+'%';
+  document.getElementById('r-Is').textContent = fmt(Is)+' mm⁴';
+  document.getElementById('r-I12').textContent = fmt(I12)+' mm⁴';
+  document.getElementById('r-Aa2').textContent = fmt(Aa2)+' mm⁴';
+  document.getElementById('r-c-used').textContent = c+' N/mm²  ('+cInfo.label+')';
+  document.getElementById('r-a').textContent = (a1+a2)+' mm';
+  document.getElementById('r-defl-allow').textContent = dAllow.toFixed(2)+' mm  (L/'+dlim+')';
+  const marginEl = document.getElementById('r-defl-margin');
+  marginEl.textContent = margin.toFixed(2)+' mm  ('+(margin>=0?'OK ✓':'초과 ✗')+')';
+  marginEl.style.color = margin>=0 ? 'var(--green)' : 'var(--red)';
+
+  // Verdict
+  const vbox = document.getElementById('verdict-box');
+  const vtitle = document.getElementById('verdict-title');
+  const vbody = document.getElementById('verdict-body');
+  vbox.style.display='block';
+  if(dmax <= dAllow*0.8){
+    vbox.className='verdict ok';
+    vtitle.textContent='✅ 구조 안전 — 여유 충분 (오버스펙 가능)';
+    vbody.textContent=`실제 처짐 ${dmax.toFixed(1)}mm < 허용 ${dAllow.toFixed(1)}mm (L/${dlim}). 알루미늄 두께 축소 또는 PA 스펙 다운을 검토하세요.`;
+  } else if(dmax <= dAllow){
+    vbox.className='verdict warn';
+    vtitle.textContent='⚡ 구조 만족 — 여유 부족';
+    vbody.textContent=`실제 처짐 ${dmax.toFixed(1)}mm ≤ 허용 ${dAllow.toFixed(1)}mm (L/${dlim}). 만족하나 여유가 적습니다. 스팬 변화·하중 증가에 취약합니다.`;
+  } else {
+    vbox.className='verdict bad';
+    vtitle.textContent='❌ 구조 불만족 — 단면 보강 필요';
+    vbody.textContent=`실제 처짐 ${dmax.toFixed(1)}mm > 허용 ${dAllow.toFixed(1)}mm (L/${dlim}). I_ef ${fmt(Ief)}mm⁴ 부족. 알루미늄 단면 확대 또는 PA 탄성계수 c값 향상이 필요합니다.`;
+  }
+
+  buildSteps({I1,A1,a1,I2,A2,a2,c,E,l,q,Is,v,a,lam,C,Ief,dmax,dAllow,dlim,cInfo,I12,Aa2});
+  buildOptim({I1,A1,a1,I2,A2,a2,c,E,l,q,dlim,Ief,dmax,dAllow});
+  buildCharts({I1,A1,a1,I2,A2,a2,c,E,q,dlim,l});
+  buildSens({I1,A1,a1,I2,A2,a2,c,E,l,Ief});
+}
+
+function buildSteps(p){
+  const {I1,A1,a1,I2,A2,a2,c,E,l,q,Is,v,a,lam,C,Ief,dmax,dAllow,dlim,cInfo,I12,Aa2}=p;
+  const f=n=>Math.round(n).toLocaleString();
+  document.getElementById('steps-content').innerHTML=`
+    <div class="step">
+      <div class="st">STEP 1 — I_s 계산 (C.2): 완전 합성 관성모멘트</div>
+      <div class="eq">I_s = I₁ + I₂ + A₁·a₁² + A₂·a₂²</div>
+      <div class="eq">= ${f(I1)} + ${f(I2)} + ${f(A1)}×${a1}² + ${f(A2)}×${a2}²</div>
+      <div class="eq">= ${f(I12)} + ${f(Math.round(A1*a1*a1))} + ${f(Math.round(A2*a2*a2))}</div>
+      <div class="res">I_s = ${f(Is)} mm⁴  (완전합성 상한값)</div>
+    </div>
+    <div class="step">
+      <div class="st">STEP 2 — v 계산 (C.3): 합성 기여 비율</div>
+      <div class="eq">v = (A₁a₁² + A₂a₂²) / I_s = ${f(Math.round(A1*a1*a1+A2*a2*a2))} / ${f(Is)}</div>
+      <div class="res">v = ${v.toFixed(6)}  (합성 기여 비율 — 클수록 합성 효과 큼)</div>
+    </div>
+    <div class="step">
+      <div class="st">STEP 3 — λ(l) 계산 (C.5): 스팬·c값·단면에 의존하는 매개변수</div>
+      <div class="eq">a = a₁ + a₂ = ${a1} + ${a2} = ${a} mm</div>
+      <div class="eq">λ = √( c·a²·l² / E·I_s ) / [v·(1−v)]</div>
+      <div class="eq">= √( ${c}·${a}²·${l}² / ${f(E)}·${f(Is)} ) / [${v.toFixed(4)}·${(1-v).toFixed(4)}]</div>
+      <div class="res">λ = ${lam.toFixed(6)}  (사용 c: ${cInfo.label} = ${c} N/mm²)</div>
+    </div>
+    <div class="step">
+      <div class="st">STEP 4 — C 계산 (C.4): 탄성연결 효과 계수 (0~1)</div>
+      <div class="eq">C = λ² / (π² + λ²) = ${(lam*lam).toFixed(4)} / (${(Math.PI**2).toFixed(4)} + ${(lam*lam).toFixed(4)})</div>
+      <div class="res">C = ${C.toFixed(6)}  →  C=0: 분리보, C=1: 완전합성보</div>
+    </div>
+    <div class="step">
+      <div class="st">STEP 5 — I_ef 계산 (C.1): 유효 관성모멘트</div>
+      <div class="eq">I_ef = I_s × (1−v) / (1−v×C)</div>
+      <div class="eq">= ${f(Is)} × (1−${v.toFixed(4)}) / (1−${v.toFixed(4)}×${C.toFixed(4)})</div>
+      <div class="eq">= ${f(Is)} × ${(1-v).toFixed(4)} / ${(1-v*C).toFixed(4)}</div>
+      <div class="res">I_ef = ${f(Math.round(Ief))} mm⁴  =  ${(Ief/1e4).toFixed(2)} cm⁴</div>
+    </div>
+    <div class="step">
+      <div class="st">STEP 6 — 처짐 검토 (등분포 단순지지: δ = 5qL⁴/384EI)</div>
+      <div class="eq">δ = 5 × ${q} × ${l}⁴ / (384 × ${f(E)} × ${f(Math.round(Ief))})</div>
+      <div class="res">δ = ${dmax.toFixed(2)} mm  |  허용: L/${dlim} = ${dAllow.toFixed(2)} mm  |  ${dmax<=dAllow?'✅ 만족':'❌ 초과'}</div>
+    </div>`;
+}
+
+function buildOptim(p){
+  const {I1,A1,a1,I2,A2,a2,c,E,l,q,dlim,Ief,dmax,dAllow}=p;
+  // Required I_ef for allowable deflection
+  const Ief_req = (5*q*Math.pow(l,4)) / (384*E*(l/dlim));
+  const Is_base = +document.getElementById('I1').value + +document.getElementById('I2').value + A1*a1*a1 + A2*a2*a2;
+  const surplus = (Ief - Ief_req)/Ief_req * 100;
+
+  // c variation table
+  let cRows='';
+  [12,16,20,24,28,35,42,50].forEach(cv=>{
+    const r=calcIef(I1,A1,a1,I2,A2,a2,cv,E,l);
+    const d=deflection(q,l,E,r.Ief);
+    const ok=d<=l/dlim;
+    cRows+=`<tr style="background:${ok?'#E8F5E9':'#FCE4EC'}">
+      <td style="padding:5px 8px">${cv} N/mm²</td>
+      <td style="padding:5px 8px;text-align:right;font-family:Consolas">${Math.round(r.Ief/100)*100 |0}mm⁴</td>
+      <td style="padding:5px 8px;text-align:right;font-family:Consolas">${r.C.toFixed(3)}</td>
+      <td style="padding:5px 8px;text-align:right;font-family:Consolas">${d.toFixed(1)}mm</td>
+      <td style="padding:5px 8px;text-align:center;font-weight:bold;color:${ok?'var(--green)':'var(--red)'}">${ok?'✓ OK':'✗ 초과'}</td>
+    </tr>`;
+  });
+
+  document.getElementById('optim-content').innerHTML=`
+    <div style="margin-bottom:12px">
+      <div style="font-size:12px;font-weight:700;color:var(--navy);margin-bottom:5px">필요 I_ef vs 현재 I_ef</div>
+      <table style="width:100%;font-size:12px;border-collapse:collapse">
+        <tr style="background:#E3F2FD"><td style="padding:5px 8px">현재 I_ef</td><td style="padding:5px 8px;text-align:right;font-family:Consolas;font-weight:700">${Math.round(Ief).toLocaleString()} mm⁴</td></tr>
+        <tr><td style="padding:5px 8px">처짐 L/${dlim} 만족에 필요한 I_ef</td><td style="padding:5px 8px;text-align:right;font-family:Consolas">${Math.round(Ief_req).toLocaleString()} mm⁴</td></tr>
+        <tr style="background:${surplus>0?'#E8F5E9':'#FCE4EC'}">
+          <td style="padding:5px 8px;font-weight:700">${surplus>0?'여유 (오버스펙 가능)':'부족 (보강 필요)'}</td>
+          <td style="padding:5px 8px;text-align:right;font-family:Consolas;font-weight:700;color:${surplus>0?'var(--green)':'var(--red)'}">${surplus>0?'+':''}${surplus.toFixed(1)}%</td>
+        </tr>
+      </table>
+    </div>
+    <div style="font-size:12px;font-weight:700;color:var(--navy);margin-bottom:5px">PA 탄성계수 c 변화에 따른 I_ef / 처짐 비교 (현재 단면 고정)</div>
+    <table style="width:100%;font-size:11.5px;border-collapse:collapse;border:1px solid var(--border)">
+      <thead><tr style="background:var(--navy);color:#fff">
+        <th style="padding:5px 8px;text-align:left">c값</th>
+        <th style="padding:5px 8px;text-align:right">I_ef</th>
+        <th style="padding:5px 8px;text-align:right">C계수</th>
+        <th style="padding:5px 8px;text-align:right">처짐</th>
+        <th style="padding:5px 8px;text-align:center">판정</th>
+      </tr></thead>
+      <tbody>${cRows}</tbody>
+    </table>
+    <div class="ibar" style="margin-top:10px;font-size:11px">
+      💡 <b>영업 포인트:</b> 위 표를 고객에게 제시하면 "PA c값을 높이면 알루미늄 두께를 줄여도 된다"는 것을 직접 보여줄 수 있습니다. 대한플라테크 PA 등급(GF25→GF35)에 따른 효과를 수치로 설명하세요.
+    </div>`;
+}
+
+function buildCharts(p){
+  const {I1,A1,a1,I2,A2,a2,c,E,q,dlim,l}=p;
+  const spans=[500,1000,1500,2000,2500,3000,3500,4000,5000,6000,7000,8000];
+  const Iefs=spans.map(sl=>calcIef(I1,A1,a1,I2,A2,a2,c,E,sl).Ief);
+  const deltas=spans.map((sl,i)=>deflection(q,sl,E,Iefs[i]));
+  const allows=spans.map(sl=>sl/dlim);
+  const {Is}=calcIef(I1,A1,a1,I2,A2,a2,c,E,1000);
+
+  drawChart('c1',spans,
+    [{vals:Iefs.map(v=>v/1e4),color:'#1565C0',label:'I_ef (cm⁴)',dashed:false},
+     {vals:Array(spans.length).fill(Is/1e4),color:'#E65100',label:'I_s 상한',dashed:true}],
+    'I_ef [cm⁴]','스팬 [mm]');
+
+  drawChart('c2',spans,
+    [{vals:deltas,color:'#C62828',label:'실제 처짐 δ',dashed:false},
+     {vals:allows,color:'#2E7D32',label:`허용 L/${dlim}`,dashed:true}],
+    '처짐 [mm]','스팬 [mm]');
+}
+
+function drawChart(id,labels,series,yLabel,xLabel){
+  const canvas=document.getElementById(id);
+  if(!canvas) return;
+  canvas.width=canvas.offsetWidth*2||1200;
+  const h=canvas.height*2;
+  canvas.height=h;
+  const ctx=canvas.getContext('2d');
+  ctx.scale(2,2);
+  const W=canvas.offsetWidth/2, H=h/2;
+  const pad={top:20,right:20,bottom:38,left:62};
+  const cW=W-pad.left-pad.right, cH=H-pad.top-pad.bottom;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#FAFBFD'; ctx.fillRect(0,0,W,H);
+  const allVals=series.flatMap(s=>s.vals);
+  const maxV=Math.max(...allVals)*1.08, minV=Math.min(0,...allVals);
+  const sY=v=>pad.top+cH-(v-minV)/(maxV-minV)*cH;
+  const sX=i=>pad.left+i/(labels.length-1)*cW;
+  // Grid
+  for(let i=0;i<=4;i++){
+    const y=pad.top+i*cH/4;
+    ctx.strokeStyle='#E2E8F0';ctx.lineWidth=.5;
+    ctx.beginPath();ctx.moveTo(pad.left,y);ctx.lineTo(pad.left+cW,y);ctx.stroke();
+    const v=maxV-(i/4)*(maxV-minV);
+    ctx.fillStyle='#6B7280';ctx.font='10px Segoe UI';ctx.textAlign='right';
+    ctx.fillText(v.toFixed(v>100?0:1),pad.left-4,y+4);
+  }
+  // Series
+  series.forEach(s=>{
+    // Area fill for first series
+    if(!s.dashed){
+      const grad=ctx.createLinearGradient(0,pad.top,0,pad.top+cH);
+      grad.addColorStop(0,s.color+'30');grad.addColorStop(1,s.color+'05');
+      ctx.beginPath();
+      ctx.moveTo(sX(0),sY(s.vals[0]));
+      s.vals.forEach((_,i)=>ctx.lineTo(sX(i),sY(s.vals[i])));
+      ctx.lineTo(sX(s.vals.length-1),H-pad.bottom);
+      ctx.lineTo(sX(0),H-pad.bottom);ctx.closePath();
+      ctx.fillStyle=grad;ctx.fill();
+    }
+    ctx.setLineDash(s.dashed?[5,3]:[]);
+    ctx.beginPath();
+    s.vals.forEach((v,i)=>{i===0?ctx.moveTo(sX(i),sY(v)):ctx.lineTo(sX(i),sY(v));});
+    ctx.strokeStyle=s.color;ctx.lineWidth=s.dashed?1.5:2;ctx.stroke();
+    ctx.setLineDash([]);
+    if(!s.dashed) s.vals.forEach((v,i)=>{ctx.beginPath();ctx.arc(sX(i),sY(v),2.5,0,Math.PI*2);ctx.fillStyle=s.color;ctx.fill();});
+  });
+  // X labels
+  ctx.fillStyle='#6B7280';ctx.font='9px Segoe UI';ctx.textAlign='center';
+  labels.forEach((l,i)=>ctx.fillText(l>=1000?l/1000+'m':l+'mm',sX(i),H-pad.bottom+12));
+  // Axis labels
+  ctx.save();ctx.translate(12,H/2);ctx.rotate(-Math.PI/2);
+  ctx.textAlign='center';ctx.font='10px Segoe UI';ctx.fillText(yLabel,0,0);ctx.restore();
+  ctx.textAlign='center';ctx.fillText(xLabel,pad.left+cW/2,H-3);
+  // Legend
+  let lx=pad.left;
+  series.forEach(s=>{
+    ctx.fillStyle=s.color;ctx.fillRect(lx,6,16,5);
+    ctx.fillStyle='#374151';ctx.textAlign='left';ctx.font='9px Segoe UI';
+    ctx.fillText(s.label,lx+19,12);
+    lx+=ctx.measureText(s.label).width+30;
+  });
+}
+
+function buildSens(p){
+  const {I1,A1,a1,I2,A2,a2,c,E,l,Ief}=p;
+  const params=[
+    {lbl:'c (탄성계수)',fn:d=>calcIef(I1,A1,a1,I2,A2,a2,c*(1+d),E,l).Ief},
+    {lbl:'a₁ (외측 중립축거리)',fn:d=>calcIef(I1,A1,a1*(1+d),I2,A2,a2,c,E,l).Ief},
+    {lbl:'a₂ (내측 중립축거리)',fn:d=>calcIef(I1,A1,a1,I2,A2,a2*(1+d),c,E,l).Ief},
+    {lbl:'A₁ (외측 단면적)',fn:d=>calcIef(I1,A1*(1+d),a1,I2,A2,a2,c,E,l).Ief},
+    {lbl:'A₂ (내측 단면적)',fn:d=>calcIef(I1,A1,a1,I2,A2*(1+d),a2,c,E,l).Ief},
+    {lbl:'I₁ (외측 관성모멘트)',fn:d=>calcIef(I1*(1+d),A1,a1,I2,A2,a2,c,E,l).Ief},
+    {lbl:'I₂ (내측 관성모멘트)',fn:d=>calcIef(I1,A1,a1,I2*(1+d),A2,a2,c,E,l).Ief},
+    {lbl:'l (스팬)',fn:d=>calcIef(I1,A1,a1,I2,A2,a2,c,E,l*(1+d)).Ief},
+  ];
+  const list=params.map(p=>{
+    const plus=(p.fn(0.1)-Ief)/Ief*100;
+    const minus=(p.fn(-0.1)-Ief)/Ief*100;
+    return{lbl:p.lbl,abs:(Math.abs(plus)+Math.abs(minus))/2,plus,minus};
+  }).sort((a,b)=>b.abs-a.abs);
+  const mx=Math.max(...list.map(s=>s.abs));
+  document.getElementById('sens-content').innerHTML=list.map(s=>`
+    <div class="srow">
+      <div class="shd">
+        <span><b>${s.lbl}</b></span>
+        <span style="color:var(--navy)">±${s.abs.toFixed(2)}% | +10%→+${s.plus.toFixed(2)}% / −10%→${s.minus.toFixed(2)}%</span>
+      </div>
+      <div class="sbar"><div class="sfill" style="width:${(s.abs/mx*100).toFixed(0)}%"></div></div>
+    </div>`).join('');
+}
+
+function showTab(name,el){
+  ['summary','steps','optim','chart','sens'].forEach(t=>{
+    document.getElementById('tab-'+t).style.display=t===name?'block':'none';
+  });
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+}
+
+function setPreset(){
+  const v=document.getElementById('c_preset').value;
+  if(!v) return;
+  document.getElementById('c_RT').value=v;
+  // Set HT as ~58% of RT (typical PA66 behavior)
+  document.getElementById('c_HT').value=(Math.round(+v*0.58*2)/2).toFixed(1);
+}
+
+window.onload=runCalc;
+window.onresize=()=>{ if(document.getElementById('tab-chart').style.display!=='none') buildCharts({
+  I1:+document.getElementById('I1').value, A1:+document.getElementById('A1').value,
+  a1:+document.getElementById('a1').value, I2:+document.getElementById('I2').value,
+  A2:+document.getElementById('A2').value, a2:+document.getElementById('a2').value,
+  c:getC().val, E:+document.getElementById('E_al').value,
+  q:+document.getElementById('q_load').value, dlim:+document.getElementById('defl_limit').value,
+  l:+document.getElementById('span_l').value
+}); };
+</script>
+</body>
+</html>
